@@ -87,6 +87,7 @@ tracker.dispatch('auth.login', { method: 'google' });
 | `tracker.consent.extend(name, factory)` | Registers a consent driver factory function |
 | `tracker.consent.addGate(gate)` | Adds a `ConsentGate` |
 | `tracker.shareParams(resolver)` | Adds parameters to every event |
+| `tracker.middleware(...middleware)` | Adds middleware that every dispatched event passes through |
 | `tracker.boot()` | Connects consent, creates the configured drivers and subscribes them |
 | `tracker.dispatch(name, data?, options?)` | Dispatches a catalog or custom event |
 | `tracker.events` | The `Dispatcher`: `listen(name \| EventClass, listener)` |
@@ -167,6 +168,40 @@ tracker.events.listen('checkout.purchase', event => console.log(event.data.trans
 tracker.events.listen(CustomEvent, event => console.log(event.name));
 ```
 
+## Middleware
+
+Every dispatched event passes through the tracker's middleware before it reaches the drivers. A middleware passes the event on with `next(event)`, passes a changed copy with `next(event.with(data))`, or drops it by not calling `next`:
+
+```ts
+import type { Next, TrackingEvent, TrackingMiddleware } from '@trackwire/core';
+
+class SkipStaff implements TrackingMiddleware {
+  constructor(private readonly isStaff: () => boolean) {}
+
+  handle(event: TrackingEvent, next: Next): void {
+    if (this.isStaff()) return;
+
+    next(event);
+  }
+}
+
+class ScrubSearchTerm implements TrackingMiddleware {
+  handle(event: TrackingEvent, next: Next): void {
+    if (event.is('search.submit') && event.data.term?.includes('@')) {
+      return next(event.with({ term: undefined }));
+    }
+
+    next(event);
+  }
+}
+
+tracker.middleware(new SkipStaff(() => user.isStaff), new ScrubSearchTerm());
+```
+
+- Middleware runs in the order it is added, before consent is checked. A function `(event, next) => void` works as well as a class.
+- `event.is(name)` narrows a catalog event to its typed data. `event.with(data)` returns a copy with the data merged in and leaves the original unchanged.
+- When a middleware throws before calling `next`, the error is logged and the event is not sent.
+
 ## Consent
 
 Drivers belong to a category: `necessary`, `analytics` or `marketing` by default. `necessary` is always granted. Other categories need consent from the configured consent driver:
@@ -211,11 +246,12 @@ const tracker = new Tracker({ debug: true, drivers: { ... } });
 [tracking] Booted: umami (necessary), googleAnalytics (analytics) | not created: metaPixel
 [tracking] content.share as event.share → umami | no consent: googleAnalytics (analytics)
 [tracking] checkout.purchase → umami, googleAnalytics
+[tracking] search.submit → dropped by SkipStaff
 [tracking] auth.login → not sent, tracker not booted
 ```
 
 - The boot line lists each driver with its consent category. A driver is not created when its factory returns `null`, usually because its config is incomplete.
-- An event line names the drivers that received the event, then the drivers that listen to it but were skipped because their category is not granted. `no listening driver` means no driver handles the event. The event object is logged with the line.
+- An event line names the drivers that received the event, then the drivers that listen to it but were skipped because their category is not granted. `no listening driver` means no driver handles the event, and `dropped by` names the middleware that did not pass it on. The event object is logged with the line.
 
 ## Writing a driver
 
@@ -284,7 +320,7 @@ tracker.assertNotDispatched('cart.remove');
 | `tracker.assertNotDispatched(name, constraint?)` | Fails if a matching event was dispatched |
 | `tracker.assertNothingDispatched()` | Fails if any event was dispatched |
 
-Events are recorded whether or not consent is granted. Assertions throw an `Error`, so they work with any test runner.
+Events are recorded after middleware, whether or not consent is granted. Assertions throw an `Error`, so they work with any test runner.
 
 Drivers are tested with `FakeScriptLoader`, which records scripts instead of adding them to the page, and `FakeConsentDriver`, whose `change()` updates consent:
 

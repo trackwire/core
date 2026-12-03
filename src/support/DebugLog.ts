@@ -1,6 +1,7 @@
 import type { ConsentCategory } from '../contracts/ConsentDriver';
 import type { TrackingDriver } from '../contracts/TrackingDriver';
 import type { TrackingEvent } from '../events/TrackingEvent';
+import type { Middleware } from './Pipeline';
 
 type Deliveries = Map<string, boolean>;
 
@@ -42,6 +43,10 @@ export class DebugLog {
     console.log(`[tracking] ${describe(event)} → ${this.outcome(deliveries)}`, event);
   }
 
+  dropped(event: TrackingEvent, middleware: Middleware): void {
+    console.log(`[tracking] ${describe(event)} → dropped by ${nameOf(middleware)}`, event);
+  }
+
   private outcome(deliveries: Deliveries): string {
     if (!this.booted) return 'not sent, tracker not booted';
 
@@ -65,4 +70,10 @@ export class DebugLog {
 
 function describe({ name, alias }: TrackingEvent): string {
   return alias ? `${name} as ${alias}` : name;
+}
+
+function nameOf(middleware: Middleware): string {
+  const name = typeof middleware === 'function' ? middleware.name : middleware.constructor.name;
+
+  return name && name !== 'Object' ? name : 'middleware';
 }

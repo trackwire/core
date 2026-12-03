@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Tracker } from '../src';
+import type { Next, Tracker, TrackingEvent, TrackingMiddleware } from '../src';
 import type { TrackerFake } from '../src/testing';
 
 function dispatchSignatures(tracker: Tracker): void {
@@ -27,6 +27,28 @@ function listenerSignatures(tracker: Tracker): void {
   });
 }
 
+function middlewareSignatures(tracker: Tracker): void {
+  class ScrubSearchTerm implements TrackingMiddleware {
+    handle(event: TrackingEvent, next: Next): void {
+      if (event.is('search.submit')) {
+        const term: string | undefined = event.data.term;
+        // @ts-expect-error search terms are strings
+        event.with({ term: 1 });
+
+        return next(event.with({ term: term?.trim() }));
+      }
+
+      // @ts-expect-error only search events carry a term
+      event.with({ term: 'concert' });
+      next(event.with({ value: 1 }));
+    }
+  }
+
+  tracker
+    .middleware(new ScrubSearchTerm(), (event, next) => next(event))
+    .middleware({ handle: (event, next) => next(event) });
+}
+
 function fakeSignatures(tracker: TrackerFake): void {
   tracker.assertDispatched('content.share', event => event.data.contentType === 'event');
   tracker.assertNotDispatched('story.open', event => event.data.id === 1);
@@ -41,6 +63,6 @@ function fakeSignatures(tracker: TrackerFake): void {
 
 describe('type signatures', () => {
   it('are checked by tsc', () => {
-    expect([dispatchSignatures, listenerSignatures, fakeSignatures]).toHaveLength(3);
+    expect([dispatchSignatures, listenerSignatures, middlewareSignatures, fakeSignatures]).toHaveLength(4);
   });
 });

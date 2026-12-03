@@ -8,8 +8,11 @@ import { CatalogEvent } from './events/CatalogEvent';
 import { CustomEvent } from './events/CustomEvent';
 import { Dispatcher } from './events/Dispatcher';
 import { DomScriptLoader } from './scripts/DomScriptLoader';
+import type { TrackingEvent } from './events/TrackingEvent';
 import { DebugLog } from './support/DebugLog';
 import { DriverRegistry } from './support/DriverRegistry';
+import { Pipeline } from './support/Pipeline';
+import type { Middleware } from './support/Pipeline';
 import type { EventProperties, TrackingParams } from './types';
 
 type SharedParamsResolver = () => TrackingParams;
@@ -19,6 +22,7 @@ export class Tracker {
   readonly consent: ConsentManager;
   private readonly registry = new DriverRegistry<TrackingDriverConfig, TrackingDriver>();
   private readonly sharedParams: SharedParamsResolver[] = [];
+  private readonly pipeline = new Pipeline();
   private readonly debugLog?: DebugLog;
   private booted = false;
 
@@ -38,6 +42,12 @@ export class Tracker {
 
   shareParams(resolver: SharedParamsResolver): void {
     this.sharedParams.push(resolver);
+  }
+
+  middleware(...middleware: Middleware[]): this {
+    this.pipeline.push(middleware);
+
+    return this;
   }
 
   boot(): void {
@@ -64,6 +74,11 @@ export class Tracker {
       ? new CatalogEvent(name, data as CatalogEventData<typeof name>, context, options?.as)
       : new CustomEvent(name, data, context);
 
+    const stoppedBy = this.pipeline.send(event, event => this.deliver(event));
+    if (stoppedBy) this.debugLog?.dropped(event, stoppedBy);
+  }
+
+  private deliver(event: TrackingEvent): void {
     if (this.debugLog) this.debugLog.trace(event, () => this.events.dispatch(event));
     else this.events.dispatch(event);
   }

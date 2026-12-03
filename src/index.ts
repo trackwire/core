@@ -42,6 +42,7 @@ export type {
 export type { ConsentGate } from './contracts/ConsentGate';
 export type { Script, ScriptAttributes, ScriptLoader } from './contracts/ScriptLoader';
 export type { DriverContext, TrackingDriver, TrackingDriverClass, TrackingDriverFactory } from './contracts/TrackingDriver';
+export type { Next, TrackingMiddleware } from './contracts/TrackingMiddleware';
 export type { EventClass, EventRegistrar, Listener } from './events/Dispatcher';
 export type { EventContext } from './events/TrackingEvent';
 export type { EventProperties, Identifier, TrackingContent, TrackingItem, TrackingParams } from './types';

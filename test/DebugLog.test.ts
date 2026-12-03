@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CatalogEvent, Tracker } from '../src';
-import type { ConsentCategory, EventRegistrar, TrackingConfig, TrackingDriver } from '../src';
+import type { ConsentCategory, EventRegistrar, TrackingConfig, TrackingDriver, TrackingMiddleware } from '../src';
 import { FakeConsentDriver, FakeScriptLoader } from '../src/testing';
 
 declare module '../src' {
@@ -17,6 +17,10 @@ class ListeningDriver implements TrackingDriver {
   }
 
   boot(): void {}
+}
+
+class SkipStaff implements TrackingMiddleware {
+  handle(): void {}
 }
 
 function makeTracker(accepted: string[], config: TrackingConfig = {}) {
@@ -87,6 +91,26 @@ describe('DebugLog', () => {
     makeTracker([]).dispatch('auth.login', { method: 'email' });
 
     expect(log.mock.calls[0]![0]).toBe('[tracking] auth.login → not sent, tracker not booted');
+  });
+
+  it('logs the middleware that dropped an event', () => {
+    const tracker = makeTracker([]).middleware(new SkipStaff());
+    tracker.boot();
+    const log = spyLog();
+
+    tracker.dispatch('auth.login', { method: 'email' });
+
+    expect(log).toHaveBeenCalledWith('[tracking] auth.login → dropped by SkipStaff', expect.any(CatalogEvent));
+  });
+
+  it('names anonymous middleware generically', () => {
+    const tracker = makeTracker([]).middleware(() => {});
+    tracker.boot();
+    const log = spyLog();
+
+    tracker.dispatch('auth.login', { method: 'email' });
+
+    expect(log.mock.calls[0]![0]).toBe('[tracking] auth.login → dropped by middleware');
   });
 
   it('keeps the drivers of an event apart from an event its listener dispatches', () => {
