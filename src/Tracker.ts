@@ -8,6 +8,7 @@ import { CatalogEvent } from './events/CatalogEvent';
 import { CustomEvent } from './events/CustomEvent';
 import { Dispatcher } from './events/Dispatcher';
 import { DomScriptLoader } from './scripts/DomScriptLoader';
+import { DebugLog } from './support/DebugLog';
 import { DriverRegistry } from './support/DriverRegistry';
 import type { EventProperties, TrackingParams } from './types';
 
@@ -18,10 +19,12 @@ export class Tracker {
   readonly consent: ConsentManager;
   private readonly registry = new DriverRegistry<TrackingDriverConfig, TrackingDriver>();
   private readonly sharedParams: SharedParamsResolver[] = [];
+  private readonly debugLog?: DebugLog;
   private booted = false;
 
   constructor(private readonly config: TrackingConfig = {}, private readonly scripts: ScriptLoader = new DomScriptLoader()) {
     this.consent = new ConsentManager(config.consent ?? { driver: 'none' }, this.events);
+    this.debugLog = config.debug ? new DebugLog() : undefined;
   }
 
   extend<Name extends TrackingDriverName>(driver: TrackingDriverClass<Name>): this;
@@ -43,8 +46,13 @@ export class Tracker {
     this.booted = true;
     this.consent.connect();
 
-    for (const driver of this.resolveDrivers()) {
-      driver.subscribe(this.events.guarded(() => this.consent.isGranted(driver.category)));
+    const drivers = this.resolveDrivers();
+    this.debugLog?.boot(drivers);
+
+    for (const [name, driver] of drivers) {
+      if (!driver) continue;
+
+      driver.subscribe(this.events.guarded(this.guard(name, driver)));
       driver.boot({ consent: this.consent, scripts: this.scripts });
     }
   }
@@ -52,16 +60,22 @@ export class Tracker {
   dispatch<Name extends CatalogEventName | CustomEventName>(name: Name, ...args: DispatchArguments<Name>): void {
     const [data = {}, options] = args as [EventProperties?, DispatchOptions?];
     const context = { currency: this.config.currency, params: this.resolveSharedParams() };
-
-    this.events.dispatch(isCatalogEvent(name)
+    const event = isCatalogEvent(name)
       ? new CatalogEvent(name, data as CatalogEventData<typeof name>, context, options?.as)
-      : new CustomEvent(name, data, context));
+      : new CustomEvent(name, data, context);
+
+    if (this.debugLog) this.debugLog.trace(event, () => this.events.dispatch(event));
+    else this.events.dispatch(event);
   }
 
-  private resolveDrivers(): TrackingDriver[] {
-    return Object.values(this.config.drivers ?? {})
-      .map(config => this.registry.resolve(config))
-      .filter(driver => driver !== null);
+  private guard(name: string, driver: TrackingDriver): () => boolean {
+    const granted = () => this.consent.isGranted(driver.category);
+
+    return this.debugLog?.guard(name, granted) ?? granted;
+  }
+
+  private resolveDrivers(): Array<[string, TrackingDriver | null]> {
+    return Object.entries(this.config.drivers ?? {}).map(([name, config]) => [name, this.registry.resolve(config)]);
   }
 
   private resolveSharedParams(): TrackingParams {

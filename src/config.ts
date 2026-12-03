@@ -20,6 +20,7 @@ export type ConsentDriverConfig<Name extends ConsentDriverName = ConsentDriverNa
   : never;
 
 export interface TrackingConfig {
+  debug?: boolean
   currency?: string
   consent?: ConsentDriverConfig
   drivers?: Record<string, TrackingDriverConfig>

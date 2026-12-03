@@ -199,6 +199,24 @@ tracker.consent.addGate({
 tracker.consent.onUpdate(({ consent }) => console.log(consent.isGranted('analytics')));
 ```
 
+## Debugging
+
+With `debug: true`, the tracker logs its drivers when it boots and every event it dispatches:
+
+```ts
+const tracker = new Tracker({ debug: true, drivers: { ... } });
+```
+
+```
+[tracking] Booted: umami (necessary), googleAnalytics (analytics) | not created: metaPixel
+[tracking] content.share as event.share → umami | no consent: googleAnalytics (analytics)
+[tracking] checkout.purchase → umami, googleAnalytics
+[tracking] auth.login → not sent, tracker not booted
+```
+
+- The boot line lists each driver with its consent category. A driver is not created when its factory returns `null`, usually because its config is incomplete.
+- An event line names the drivers that received the event, then the drivers that listen to it but were skipped because their category is not granted. `no listening driver` means no driver handles the event. The event object is logged with the line.
+
 ## Writing a driver
 
 A driver implements `TrackingDriver`, subscribes to the events it understands and loads its scripts through the given loader. Its class carries its name in `driver` and builds itself from its config in `create`:
