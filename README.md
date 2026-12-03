@@ -20,6 +20,7 @@ This repository holds the core, `@trackwire/core`. Every other package has its o
 | [`@trackwire/nuxt`](https://github.com/trackwire/nuxt) | Nuxt module |
 | [`@trackwire/google-analytics`](https://github.com/trackwire/google-analytics) | Google Analytics and Google Tag Manager driver |
 | [`@trackwire/meta-pixel`](https://github.com/trackwire/meta-pixel) | Meta Pixel driver |
+| [`@trackwire/tiktok-pixel`](https://github.com/trackwire/tiktok-pixel) | TikTok Pixel driver |
 | [`@trackwire/umami`](https://github.com/trackwire/umami) | Umami driver |
 | [`@trackwire/consentos`](https://github.com/trackwire/consentos) | ConsentOS consent driver |
 
@@ -98,19 +99,19 @@ tracker.dispatch('auth.login', { method: 'google' });
 
 Catalog events have fixed names and typed data. Drivers translate them to their services:
 
-| Event | Data | Google Analytics | Meta Pixel | Umami |
-|---|---|---|---|---|
-| `auth.login` | `method` | `login` | — | `auth.login` |
-| `auth.register` | `method` | `sign_up` | `CompleteRegistration` | `auth.register` |
-| `content.share` | `method`, `contentType`, `id?` | `share` | — | `content.share` |
-| `search.submit` | `term?` | `search` | `Search` | `search.submit` |
-| `wishlist.add` | `contentType`, `id` | `add_to_wishlist` | `AddToWishlist` | `wishlist.add` |
-| `item.view` | `value` | `view_item` | `ViewContent` | `item.view` |
-| `cart.add` | `value` | `add_to_cart` | `AddToCart` | `cart.add` |
-| `cart.remove` | `value` | `remove_from_cart` | — | `cart.remove` |
-| `checkout.begin` | `value` | `begin_checkout` | `InitiateCheckout` | `checkout.begin` |
-| `checkout.payment_info` | `value` | `add_payment_info` | `AddPaymentInfo` | `checkout.payment_info` |
-| `checkout.purchase` | `value`, `transactionId` | `purchase` | `Purchase` | `checkout.purchase` |
+| Event | Data | Google Analytics | Meta Pixel | TikTok Pixel | Umami |
+|---|---|---|---|---|---|
+| `auth.login` | `method` | `login` | — | — | `auth.login` |
+| `auth.register` | `method` | `sign_up` | `CompleteRegistration` | `CompleteRegistration` | `auth.register` |
+| `content.share` | `method`, `contentType`, `id?` | `share` | — | — | `content.share` |
+| `search.submit` | `term?` | `search` | `Search` | `Search` | `search.submit` |
+| `wishlist.add` | `contentType`, `id` | `add_to_wishlist` | `AddToWishlist` | `AddToWishlist` | `wishlist.add` |
+| `item.view` | `value` | `view_item` | `ViewContent` | `ViewContent` | `item.view` |
+| `cart.add` | `value` | `add_to_cart` | `AddToCart` | `AddToCart` | `cart.add` |
+| `cart.remove` | `value` | `remove_from_cart` | — | — | `cart.remove` |
+| `checkout.begin` | `value` | `begin_checkout` | `InitiateCheckout` | `InitiateCheckout` | `checkout.begin` |
+| `checkout.payment_info` | `value` | `add_payment_info` | `AddPaymentInfo` | `AddPaymentInfo` | `checkout.payment_info` |
+| `checkout.purchase` | `value`, `transactionId` | `purchase` | `Purchase` | `Purchase` | `checkout.purchase` |
 
 Every event, catalog or custom, also accepts these properties:
 
@@ -127,7 +128,7 @@ Every event, catalog or custom, also accepts these properties:
 
 ### Custom events
 
-Any other name is a custom event. Drivers that record arbitrary events, like Umami and Google Analytics, send it under its own name; drivers that only know standard events, like Meta Pixel, ignore it.
+Any other name is a custom event. Drivers that record arbitrary events, like Umami and Google Analytics, send it under its own name; drivers that only know standard events, like Meta Pixel and TikTok Pixel, ignore it.
 
 ```ts
 tracker.dispatch('story.open', { id: 12, params: { ring: 'weekend' } });
