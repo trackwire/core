@@ -1,0 +1,45 @@
+{
+  "name": "@trackwire/core",
+  "version": "0.1.0",
+  "description": "Driver-based, consent-aware analytics tracking built on an event/listener core.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "npm@11.20.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/trackwire/core.git"
+  },
+  "homepage": "https://github.com/trackwire/core#readme",
+  "bugs": "https://github.com/trackwire/core/issues",
+  "keywords": ["analytics", "tracking", "consent", "events", "drivers"],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "unbuild",
+    "prepack": "unbuild",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "changeset": "changeset"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.1.0",
+    "@nuxt/eslint-config": "^1.17.0",
+    "eslint": "^10.16.0",
+    "happy-dom": "^21.0.4",
+    "typescript": "^5.9.3",
+    "unbuild": "^3.6.1",
+    "vitest": "^5.1.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
