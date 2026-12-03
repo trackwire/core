@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Tracker } from '../src';
+import type { TrackerFake } from '../src/testing';
 
 function dispatchSignatures(tracker: Tracker): void {
   tracker.dispatch('auth.login', { method: 'email' });
@@ -26,8 +27,20 @@ function listenerSignatures(tracker: Tracker): void {
   });
 }
 
+function fakeSignatures(tracker: TrackerFake): void {
+  tracker.assertDispatched('content.share', event => event.data.contentType === 'event');
+  tracker.assertNotDispatched('story.open', event => event.data.id === 1);
+  const purchases: string[] = tracker.dispatched('checkout.purchase').map(event => event.data.transactionId);
+
+  // @ts-expect-error share events carry no term
+  tracker.assertDispatched('content.share', event => event.data.term === 'concert');
+  // @ts-expect-error times are numbers
+  tracker.assertDispatchedTimes('auth.login', '2');
+  void purchases;
+}
+
 describe('type signatures', () => {
   it('are checked by tsc', () => {
-    expect([dispatchSignatures, listenerSignatures]).toHaveLength(2);
+    expect([dispatchSignatures, listenerSignatures, fakeSignatures]).toHaveLength(3);
   });
 });

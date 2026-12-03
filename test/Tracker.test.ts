@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CatalogEvent, CustomEvent, Tracker } from '../src';
 import type { DriverContext, EventRegistrar, TrackingDriver, TrackingEvent } from '../src';
-import { FakeConsentDriver, FakeScriptLoader } from './support';
+import { FakeConsentDriver, FakeScriptLoader } from '../src/testing';
 
 declare module '../src' {
   interface TrackingDriverConfigs {

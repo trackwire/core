@@ -1,4 +1,4 @@
-import type { ConsentDriver, Script, ScriptLoader } from '../src';
+import type { ConsentDriver } from '../contracts/ConsentDriver';
 
 export class FakeConsentDriver implements ConsentDriver {
   readonly available = true;
@@ -19,18 +19,5 @@ export class FakeConsentDriver implements ConsentDriver {
   change(accepted: string[]): void {
     this.current = accepted;
     this.listener?.(accepted);
-  }
-}
-
-export class FakeScriptLoader implements ScriptLoader {
-  readonly scripts = new Map<string, { script: Script, trigger?: Promise<void> }>();
-
-  load(script: Script, trigger?: Promise<void>): void {
-    script.beforeLoad?.();
-    this.scripts.set(script.key, { script, trigger });
-  }
-
-  finish(key: string): void {
-    this.scripts.get(key)?.script.onLoad?.();
   }
 }

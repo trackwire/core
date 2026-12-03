@@ -243,6 +243,50 @@ export default defineNuxtModule({
 });
 ```
 
+## Testing
+
+`@trackwire/core/testing` holds fakes for your tests. `TrackerFake` is a `Tracker` that records every dispatched event, so you can assert what your code tracked:
+
+```ts
+import { TrackerFake } from '@trackwire/core/testing';
+
+const tracker = new TrackerFake({ currency: 'EUR' });
+
+completeOrder(tracker, order);
+
+tracker.assertDispatched('checkout.purchase', event => event.data.transactionId === order.id);
+tracker.assertNotDispatched('cart.remove');
+```
+
+| Member | Description |
+|---|---|
+| `tracker.dispatched(name, constraint?)` | The recorded events with this name that pass the constraint |
+| `tracker.assertDispatched(name, constraint?)` | Fails unless a matching event was dispatched |
+| `tracker.assertDispatchedTimes(name, times = 1)` | Fails unless the event was dispatched exactly `times` times |
+| `tracker.assertNotDispatched(name, constraint?)` | Fails if a matching event was dispatched |
+| `tracker.assertNothingDispatched()` | Fails if any event was dispatched |
+
+Events are recorded whether or not consent is granted. Assertions throw an `Error`, so they work with any test runner.
+
+Drivers are tested with `FakeScriptLoader`, which records scripts instead of adding them to the page, and `FakeConsentDriver`, whose `change()` updates consent:
+
+```ts
+import { Tracker } from '@trackwire/core';
+import { FakeConsentDriver, FakeScriptLoader } from '@trackwire/core/testing';
+
+const scripts = new FakeScriptLoader();
+const consent = new FakeConsentDriver(['necessary']);
+const tracker = new Tracker({ drivers: { myService: { driver: 'my-service', apiKey: 'key' } } }, scripts).extend(MyServiceDriver);
+
+tracker.consent.extend('none', () => consent);
+tracker.boot();
+
+consent.change(['necessary', 'analytics']);
+scripts.finish('my-service');
+```
+
+`scripts.scripts` maps each loaded script's key to the script and its consent trigger; `finish(key)` runs its `onLoad`.
+
 ## Development
 
 ```bash

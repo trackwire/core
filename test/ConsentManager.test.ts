@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ConsentManager, ConsentUpdated, Dispatcher } from '../src';
 import type { ConsentGate } from '../src';
-import { FakeConsentDriver } from './support';
+import { FakeConsentDriver } from '../src/testing';
 
 function makeManager(accepted: string[] = ['necessary']) {
   const events = new Dispatcher();
