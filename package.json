@@ -1,6 +1,6 @@
 {
   "name": "@trackwire/core",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Driver-based, consent-aware analytics tracking built on an event/listener core.",
   "license": "MIT",
   "type": "module",
