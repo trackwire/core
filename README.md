@@ -23,6 +23,7 @@ This repository holds the core, `@trackwire/core`. Every other package has its o
 | [`@trackwire/tiktok-pixel`](https://github.com/trackwire/tiktok-pixel) | TikTok Pixel driver |
 | [`@trackwire/umami`](https://github.com/trackwire/umami) | Umami driver |
 | [`@trackwire/consentos`](https://github.com/trackwire/consentos) | ConsentOS consent driver |
+| [`@trackwire/capacitor`](https://github.com/trackwire/capacitor) | Capacitor integration: App Tracking Transparency consent gate and platform parameter |
 
 ## Quick start with Nuxt
 
@@ -281,7 +282,7 @@ drivers: {
 }
 ```
 
-Gates can hold a category back even after consent, for example until iOS App Tracking Transparency allows it:
+Gates can hold a category back even after consent, for example until iOS App Tracking Transparency allows it. [`@trackwire/capacitor`](https://github.com/trackwire/capacitor) provides that gate for Capacitor apps; a gate of your own looks like this:
 
 ```ts
 tracker.consent.addGate({
