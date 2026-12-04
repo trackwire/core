@@ -97,21 +97,82 @@ tracker.dispatch('auth.login', { method: 'google' });
 
 ### Catalog
 
-Catalog events have fixed names and typed data. Drivers translate them to their services:
+Catalog events have fixed names and typed data. Drivers translate them to their services; Umami records them under their own names.
 
-| Event | Data | Google Analytics | Meta Pixel | TikTok Pixel | Umami |
-|---|---|---|---|---|---|
-| `auth.login` | `method` | `login` | — | — | `auth.login` |
-| `auth.register` | `method` | `sign_up` | `CompleteRegistration` | `CompleteRegistration` | `auth.register` |
-| `content.share` | `method`, `contentType`, `id?` | `share` | — | — | `content.share` |
-| `search.submit` | `term?` | `search` | `Search` | `Search` | `search.submit` |
-| `wishlist.add` | `contentType`, `id` | `add_to_wishlist` | `AddToWishlist` | `AddToWishlist` | `wishlist.add` |
-| `item.view` | `value` | `view_item` | `ViewContent` | `ViewContent` | `item.view` |
-| `cart.add` | `value` | `add_to_cart` | `AddToCart` | `AddToCart` | `cart.add` |
-| `cart.remove` | `value` | `remove_from_cart` | — | — | `cart.remove` |
-| `checkout.begin` | `value` | `begin_checkout` | `InitiateCheckout` | `InitiateCheckout` | `checkout.begin` |
-| `checkout.payment_info` | `value` | `add_payment_info` | `AddPaymentInfo` | `AddPaymentInfo` | `checkout.payment_info` |
-| `checkout.purchase` | `value`, `transactionId` | `purchase` | `Purchase` | `Purchase` | `checkout.purchase` |
+#### Account
+
+| Event | Data | Google Analytics | Meta Pixel | TikTok Pixel |
+|---|---|---|---|---|
+| `auth.register` | `method` | `sign_up` | `CompleteRegistration` | `CompleteRegistration` |
+| `auth.login` | `method` | `login` | — | — |
+| `tutorial.begin` | — | `tutorial_begin` | — | — |
+| `tutorial.complete` | — | `tutorial_complete` | — | — |
+
+#### Content and community
+
+| Event | Data | Google Analytics | Meta Pixel | TikTok Pixel |
+|---|---|---|---|---|
+| `search.submit` | `term?` | `search` | `Search` | `Search` |
+| `content.select` | `contentType`, `id` | `select_content` | — | — |
+| `content.share` | `method`, `contentType`, `id?` | `share` | — | — |
+| `content.save` | `contentType`, `id` | `content_save` | — | — |
+| `content.rate` | `contentType`, `id`, `rating` | `content_rate` | — | — |
+| `file.download` | `fileName` | `file_download` | — | `Download` |
+| `video.watch` | `title` | `video_watch` | — | — |
+| `group.join` | `id` | `join_group` | — | — |
+| `user.invite` | `method` | `user_invite` | — | — |
+
+#### Products
+
+| Event | Data | Google Analytics | Meta Pixel | TikTok Pixel |
+|---|---|---|---|---|
+| `item_list.view` | `listName` | `view_item_list` | — | — |
+| `item.select` | `id`, `listName?` | `select_item` | — | — |
+| `item.view` | `value` | `view_item` | `ViewContent` | `ViewContent` |
+| `item.customize` | `id` | `item_customize` | `CustomizeProduct` | `CustomizeProduct` |
+| `promotion.view` | `name` | `view_promotion` | — | — |
+| `promotion.select` | `name` | `select_promotion` | — | — |
+| `wishlist.add` | `contentType`, `id` | `add_to_wishlist` | `AddToWishlist` | `AddToWishlist` |
+
+#### Cart and checkout
+
+| Event | Data | Google Analytics | Meta Pixel | TikTok Pixel |
+|---|---|---|---|---|
+| `cart.add` | `value` | `add_to_cart` | `AddToCart` | `AddToCart` |
+| `cart.remove` | `value` | `remove_from_cart` | — | — |
+| `cart.view` | `value` | `view_cart` | — | — |
+| `checkout.begin` | `value` | `begin_checkout` | `InitiateCheckout` | `InitiateCheckout` |
+| `checkout.shipping_info` | `value` | `add_shipping_info` | — | — |
+| `checkout.payment_info` | `value` | `add_payment_info` | `AddPaymentInfo` | `AddPaymentInfo` |
+| `checkout.purchase` | `value`, `transactionId` | `purchase` | `Purchase` | `Purchase` |
+| `order.refund` | `value`, `transactionId` | `refund` | — | — |
+
+#### Subscriptions and donations
+
+| Event | Data | Google Analytics | Meta Pixel | TikTok Pixel |
+|---|---|---|---|---|
+| `subscription.begin` | — | `subscription_begin` | `Subscribe` | `Subscribe` |
+| `trial.begin` | — | `trial_begin` | `StartTrial` | `StartTrial` |
+| `donation.complete` | — | `donation_complete` | `Donate` | — |
+
+#### Leads
+
+| Event | Data | Google Analytics | Meta Pixel | TikTok Pixel |
+|---|---|---|---|---|
+| `lead.submit` | — | `generate_lead` | `Lead` | `SubmitForm` |
+| `application.submit` | — | `application_submit` | `SubmitApplication` | `SubmitApplication` |
+| `contact.begin` | `method` | `contact_begin` | `Contact` | `Contact` |
+| `appointment.book` | — | `appointment_book` | `Schedule` | `Schedule` |
+| `location.find` | — | `location_find` | `FindLocation` | `FindLocation` |
+
+#### Data
+
+Events whose data has no required field can be dispatched without data:
+
+```ts
+tracker.dispatch('lead.submit');
+tracker.dispatch('donation.complete', { value: 25 });
+```
 
 Every event, catalog or custom, also accepts these properties:
 

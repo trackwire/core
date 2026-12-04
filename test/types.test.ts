@@ -7,9 +7,18 @@ function dispatchSignatures(tracker: Tracker): void {
   tracker.dispatch('checkout.purchase', { value: 1, transactionId: 'order-1' }, { as: 'order.payment.success' });
   tracker.dispatch('story.open');
   tracker.dispatch('story.open', { id: 1, params: { ring: 'weekend' } });
+  tracker.dispatch('lead.submit');
+  tracker.dispatch('search.submit');
+  tracker.dispatch('donation.complete', { value: 25 }, { as: 'donation' });
 
   // @ts-expect-error catalog events need their data
   tracker.dispatch('auth.login');
+  // @ts-expect-error item selections need an id
+  tracker.dispatch('item.select');
+  // @ts-expect-error refunds need a transaction id
+  tracker.dispatch('order.refund', { value: 1 });
+  // @ts-expect-error ratings need a rating
+  tracker.dispatch('content.rate', { contentType: 'event', id: 1 });
   // @ts-expect-error auth.login needs a method
   tracker.dispatch('auth.login', {});
   // @ts-expect-error purchases need a transaction id
