@@ -2,9 +2,8 @@ import { Tracker } from '../Tracker';
 import type { CatalogEventName, CustomEventName } from '../catalog';
 import type { TrackingConfig } from '../config';
 import type { ScriptLoader } from '../contracts/ScriptLoader';
-import type { CatalogEvent } from '../events/CatalogEvent';
-import type { CustomEvent } from '../events/CustomEvent';
 import { TrackingEvent } from '../events/TrackingEvent';
+import type { CatalogEvent, CustomEvent } from '../events/TrackingEvent';
 import { FakeScriptLoader } from './FakeScriptLoader';
 
 type EventName = CatalogEventName | CustomEventName;

@@ -49,6 +49,10 @@ function middlewareSignatures(tracker: Tracker): void {
 
       // @ts-expect-error only search events carry a term
       event.with({ term: 'concert' });
+      // @ts-expect-error carts need a value
+      event.into('cart.add', {});
+
+      if (event.name === 'basket.add') return next(event.into('cart.add', { value: 1 }));
       next(event.with({ value: 1 }));
     }
   }

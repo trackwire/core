@@ -1,6 +1,5 @@
 import type { CatalogEventName } from '../catalog';
-import type { CatalogEvent } from './CatalogEvent';
-import type { CustomEvent } from './CustomEvent';
+import type { CatalogEvent, CustomEvent } from './TrackingEvent';
 
 export type Listener<Event> = ((event: Event) => void) | { handle: (event: Event) => void };
 

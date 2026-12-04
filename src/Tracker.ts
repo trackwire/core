@@ -4,8 +4,7 @@ import type { TrackingConfig, TrackingDriverConfig, TrackingDriverName } from '.
 import { ConsentManager } from './consent/ConsentManager';
 import type { ScriptLoader } from './contracts/ScriptLoader';
 import type { TrackingDriver, TrackingDriverClass, TrackingDriverFactory } from './contracts/TrackingDriver';
-import { CatalogEvent } from './events/CatalogEvent';
-import { CustomEvent } from './events/CustomEvent';
+import { CatalogEvent, CustomEvent } from './events/TrackingEvent';
 import { Dispatcher } from './events/Dispatcher';
 import { DomScriptLoader } from './scripts/DomScriptLoader';
 import type { TrackingEvent } from './events/TrackingEvent';

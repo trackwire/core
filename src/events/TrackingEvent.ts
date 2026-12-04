@@ -1,6 +1,6 @@
-import type { CatalogEventName } from '../catalog';
+import { isCatalogEvent } from '../catalog';
+import type { CatalogEventData, CatalogEventName } from '../catalog';
 import type { EventProperties, TrackingParams } from '../types';
-import type { CatalogEvent } from './CatalogEvent';
 
 export interface EventContext {
   currency?: string
@@ -8,6 +8,10 @@ export interface EventContext {
 }
 
 type EventConstructor<Event> = new (name: string, data: never, context: EventContext, alias?: string) => Event;
+
+type IntoArguments<Name extends string> = Name extends CatalogEventName ? [data: CatalogEventData<Name>] : [data?: EventProperties];
+
+type IntoEvent<Name extends string> = Name extends CatalogEventName ? CatalogEvent<Name> : TrackingEvent;
 
 export abstract class TrackingEvent<Data extends EventProperties = EventProperties> {
   readonly currency: string | undefined;
@@ -33,4 +37,20 @@ export abstract class TrackingEvent<Data extends EventProperties = EventProperti
 
     return new Constructor(this.name, { ...this.data, ...data } as never, this.context, this.alias);
   }
+
+  into<Name extends string>(name: Name, ...args: IntoArguments<Name>): IntoEvent<Name> {
+    const [data = {}] = args as [EventProperties?];
+    const alias = this.label === name ? undefined : this.label;
+    const event = isCatalogEvent(name)
+      ? new CatalogEvent(name, data as CatalogEventData<typeof name>, this.context, alias)
+      : new CustomEvent(name, data, this.context, alias);
+
+    return event as IntoEvent<Name>;
+  }
 }
+
+export class CatalogEvent<Name extends CatalogEventName = CatalogEventName> extends TrackingEvent<CatalogEventData<Name>> {
+  declare readonly name: Name;
+}
+
+export class CustomEvent extends TrackingEvent {}

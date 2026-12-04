@@ -4,10 +4,8 @@ export { ConsentManager } from './consent/ConsentManager';
 export { ConsentUpdated } from './consent/ConsentUpdated';
 export { NoConsentDriver } from './consent/NoConsentDriver';
 export { ALL_CATEGORIES } from './contracts/ConsentDriver';
-export { CatalogEvent } from './events/CatalogEvent';
-export { CustomEvent } from './events/CustomEvent';
 export { Dispatcher } from './events/Dispatcher';
-export { TrackingEvent } from './events/TrackingEvent';
+export { CatalogEvent, CustomEvent, TrackingEvent } from './events/TrackingEvent';
 export { DomScriptLoader } from './scripts/DomScriptLoader';
 export { truncateStrings } from './support/truncateStrings';
 

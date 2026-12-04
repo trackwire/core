@@ -263,6 +263,15 @@ tracker.middleware(new SkipStaff(() => user.isStaff), new ScrubSearchTerm());
 
 - Middleware runs in the order it is added, before consent is checked. A function `(event, next) => void` works as well as a class.
 - `event.is(name)` narrows a catalog event to its typed data. `event.with(data)` returns a copy with the data merged in and leaves the original unchanged.
+- `event.into(name, data)` returns another event with the given data, so a middleware can turn an application's own event into a catalog event. The new event keeps the currency and shared parameters, and the original name becomes its alias, so services that record names, like Umami, keep recording the original name.
+
+```ts
+tracker.middleware((event, next) => {
+  if (event.name === 'basket.add') return next(event.into('cart.add', { value: event.data.value ?? 0 }));
+
+  next(event);
+});
+```
 - When a middleware throws before calling `next`, the error is logged and the event is not sent.
 
 ## Consent
