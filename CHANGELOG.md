@@ -1,5 +1,11 @@
 # @trackwire/core
 
+## 0.2.2
+
+### Patch Changes
+
+- 5d334b1: Show the TrackWire logo and package badges in the README.
+
 ## 0.2.1
 
 ### Patch Changes
